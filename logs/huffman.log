@@ -1,0 +1,112 @@
+
+-------------- Log Started at 2025-05-03 05:16:34.528 --------------
+[2025-05-03 05:16:34.531] [INFO] Application started
+[2025-05-03 05:16:36.489] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 05:21:25.538 --------------
+[2025-05-03 05:21:25.542] [INFO] Application started
+[2025-05-03 05:21:27.760] [INFO] User clicked Start button
+[2025-05-03 05:21:32.609] [INFO] Starting compression for: /home/dark/test_file_30.0MB
+[2025-05-03 05:21:32.618] [INFO] Starting compression of test_file_30.0MB (5.71 MB)
+[2025-05-03 05:21:35.986] [INFO] Building Huffman tree...
+[2025-05-03 05:21:36.543] [INFO] Compression complete: 5.71 MB -> 4.25 MB (25.65% space saving) in 3s 926ms
+[2025-05-03 05:21:36.561] [INFO] Compression successful: test_file_30.0MB
+[2025-05-03 05:21:46.234] [INFO] Starting decompression for: /home/dark/test_file_30.0MB.huff
+[2025-05-03 05:21:46.238] [INFO] Starting decompression of test_file_30.0MB.huff (4.25 MB)
+[2025-05-03 05:22:21.373] [INFO] Decompression complete: 4.25 MB -> 5.71 MB in 35s 135ms
+[2025-05-03 05:22:21.375] [INFO] Decompression successful: test_file_30.0MB.huff
+
+-------------- Log Started at 2025-05-03 05:52:21.460 --------------
+[2025-05-03 05:52:21.463] [INFO] Application started
+[2025-05-03 05:52:21.578] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 05:52:21.709] [INFO] Theme music loaded successfully
+[2025-05-03 05:52:30.298] [INFO] User clicked Start button
+[2025-05-03 05:52:57.207] [INFO] Starting compression for: /home/dark/test_file_30_1.0MB
+[2025-05-03 05:52:57.216] [INFO] Starting compression of test_file_30_1.0MB (5.71 MB)
+[2025-05-03 05:53:00.082] [INFO] Building Huffman tree...
+[2025-05-03 05:53:00.601] [INFO] Compression complete: 5.71 MB -> 4.25 MB (25.65% space saving) in 3s 385ms
+[2025-05-03 05:53:00.610] [INFO] Compression successful: test_file_30_1.0MB
+
+-------------- Log Started at 2025-05-03 05:56:17.410 --------------
+[2025-05-03 05:56:17.411] [INFO] Application started
+[2025-05-03 05:56:17.514] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 05:56:17.608] [INFO] Theme music loaded successfully
+[2025-05-03 05:56:30.933] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 06:06:07.734 --------------
+[2025-05-03 06:06:07.736] [INFO] Application started
+
+-------------- Log Started at 2025-05-03 06:08:16.007 --------------
+[2025-05-03 06:08:16.008] [INFO] Application started
+
+-------------- Log Started at 2025-05-03 06:09:06.283 --------------
+[2025-05-03 06:09:06.284] [INFO] Application started
+[2025-05-03 06:09:06.406] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:09:06.527] [INFO] Theme music loaded successfully
+[2025-05-03 06:09:10.678] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 06:11:16.551 --------------
+[2025-05-03 06:11:16.551] [INFO] Application started
+[2025-05-03 06:11:16.715] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:11:16.715] [ERROR] Theme music file not found: music/Joe Hendry 2019 Theme Song.mp3
+[2025-05-03 06:11:21.774] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 06:13:38.089 --------------
+[2025-05-03 06:13:38.089] [INFO] Application started
+[2025-05-03 06:13:38.226] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:13:38.226] [ERROR] Theme music file not found: music/Joe Hendry 2019 Theme Song.mp3
+[2025-05-03 06:13:45.405] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 06:15:38.429 --------------
+[2025-05-03 06:15:38.430] [INFO] Application started
+[2025-05-03 06:15:38.548] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:15:38.549] [ERROR] Theme music file not found: music/Joe Hendry 2019 Theme Song.mp3
+[2025-05-03 06:15:42.901] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 06:16:01.077 --------------
+[2025-05-03 06:16:01.078] [INFO] Application started
+[2025-05-03 06:16:01.218] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:16:01.219] [ERROR] Theme music file not found: music/Joe Hendry 2019 Theme Song.mp3
+
+-------------- Log Started at 2025-05-03 06:16:46.158 --------------
+[2025-05-03 06:16:46.159] [INFO] Application started
+[2025-05-03 06:16:46.297] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:16:46.297] [ERROR] Theme music file not found: music/Joe Hendry 2019 Theme Song.mp3
+[2025-05-03 06:16:46.298] [INFO] Showing music player without theme music
+
+-------------- Log Started at 2025-05-03 06:20:26.280 --------------
+[2025-05-03 06:20:26.281] [INFO] Application started
+[2025-05-03 06:20:26.409] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:20:26.540] [INFO] Music directory loaded successfully
+[2025-05-03 06:20:32.868] [INFO] User clicked Start button
+
+-------------- Log Started at 2025-05-03 06:23:07.584 --------------
+[2025-05-03 06:23:07.584] [INFO] Application started
+[2025-05-03 06:23:07.718] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:23:07.802] [INFO] Music directory loaded successfully
+
+-------------- Log Started at 2025-05-03 06:23:31.504 --------------
+[2025-05-03 06:23:31.504] [INFO] Application started
+[2025-05-03 06:23:31.634] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:23:31.715] [INFO] Music directory loaded successfully
+
+-------------- Log Started at 2025-05-03 06:23:44.065 --------------
+[2025-05-03 06:23:44.066] [INFO] Application started
+[2025-05-03 06:23:44.177] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:23:44.241] [INFO] Music directory loaded successfully
+
+-------------- Log Started at 2025-05-03 06:24:11.420 --------------
+[2025-05-03 06:24:11.420] [INFO] Application started
+[2025-05-03 06:24:11.528] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:24:11.597] [INFO] Music directory loaded successfully
+
+-------------- Log Started at 2025-05-03 06:29:47.235 --------------
+[2025-05-03 06:29:47.235] [INFO] Application started
+[2025-05-03 06:29:47.356] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:29:47.428] [INFO] Music directory loaded successfully
+
+-------------- Log Started at 2025-05-03 06:30:50.845 --------------
+[2025-05-03 06:30:50.846] [INFO] Application started
+[2025-05-03 06:30:50.949] [ERROR] musicPlayerContainer is null, cannot add music player
+[2025-05-03 06:30:51.008] [INFO] Music directory loaded successfully
+[2025-05-03 06:30:58.074] [INFO] User clicked Start button

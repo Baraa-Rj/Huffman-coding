@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.chart.PieChart?>
+
+<StackPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.yourcompany.huffman.gui.MainController"
+           prefHeight="650.0" prefWidth="850.0" styleClass="root">
+
+    <!-- Main Application Content (Initially Hidden) -->
+    <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" visible="false">
+        <tabs>
+            <!-- Compression Tab -->
+            <Tab text="Compress">
+                <content>
+                    <VBox spacing="15">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                        
+                        <!-- Top Section - Button and Progress -->
+                        <VBox alignment="CENTER" spacing="10">
+                            <Button fx:id="compressButton" text="Select File &amp; Compress" 
+                                   onAction="#handleCompress" minWidth="200" 
+                                   styleClass="primary-button"/>
+                            <ProgressBar fx:id="compressProgressBar" progress="0.0" 
+                                       visible="false" maxWidth="300"/>
+                        </VBox>
+                        
+                        <Separator/>
+                        
+                        <!-- Middle Section - Tables -->
+                        <HBox spacing="20" VBox.vgrow="ALWAYS">
+                            <!-- Huffman Codes Table -->
+                            <VBox spacing="10" HBox.hgrow="ALWAYS">
+                                <Label text="Huffman Codes" styleClass="section-header"/>
+                                <TableView fx:id="codesTable" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="charColumn" prefWidth="100.0" text="Character"/>
+                                        <TableColumn fx:id="codeColumn" prefWidth="200.0" text="Huffman Code"/>
+                                    </columns>
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+                                </TableView>
+                            </VBox>
+                            
+                            <!-- Header Info Table -->
+                            <VBox spacing="10" HBox.hgrow="ALWAYS">
+                                <Label text="File Header Info" styleClass="section-header"/>
+                                <TableView fx:id="headerTable" VBox.vgrow="ALWAYS">
+                                    <columns>
+                                        <TableColumn fx:id="fieldColumn" prefWidth="150.0" text="Header Field"/>
+                                        <TableColumn fx:id="valueColumn" prefWidth="150.0" text="Value"/>
+                                    </columns>
+                                    <columnResizePolicy>
+                                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                    </columnResizePolicy>
+                                </TableView>
+                            </VBox>
+                        </HBox>
+                        
+                        <Separator/>
+                        
+                        <!-- Bottom Section - Stats and Chart -->
+                        <HBox spacing="20" VBox.vgrow="NEVER">
+                            <!-- Stats Area -->
+                            <VBox spacing="10" HBox.hgrow="ALWAYS">
+                                <Label text="Statistics:" styleClass="section-header"/>
+                                <TextArea fx:id="compressStatsTextArea" editable="false" 
+                                         wrapText="true" prefHeight="150" maxHeight="180"/>
+                            </VBox>
+                            
+                            <!-- Pie Chart -->
+                            <VBox alignment="CENTER" spacing="10" HBox.hgrow="ALWAYS">
+                                <Label text="Size Comparison:" styleClass="section-header"/>
+                                <PieChart fx:id="compressPieChart" 
+                                         title="Original vs Compressed" 
+                                         legendVisible="true" 
+                                         labelsVisible="false"
+                                         prefHeight="180"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </content>
+            </Tab>
+            
+            <!-- Decompression Tab -->
+            <Tab text="Decompress">
+                <content>
+                    <VBox spacing="15">
+                        <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+                        
+                        <!-- Top Section - Button and Progress -->
+                        <VBox alignment="CENTER" spacing="10">
+                            <Button fx:id="decompressButton" text="Select File &amp; Decompress" 
+                                   onAction="#handleDecompress" minWidth="200"
+                                   styleClass="primary-button"/>
+                            <ProgressBar fx:id="decompressProgressBar" progress="0.0" 
+                                       visible="false" maxWidth="300"/>
+                            <Label text="Select a .huff file to decompress" 
+                                  styleClass="helper-text"/>
+                        </VBox>
+                        
+                        <Separator/>
+                        
+                        <!-- Bottom Section - Stats and Chart -->
+                        <HBox spacing="20" VBox.vgrow="ALWAYS">
+                            <!-- Stats Area -->
+                            <VBox spacing="10" HBox.hgrow="ALWAYS">
+                                <Label text="Statistics:" styleClass="section-header"/>
+                                <TextArea fx:id="decompressStatsTextArea" editable="false" 
+                                         wrapText="true" VBox.vgrow="ALWAYS"/>
+                            </VBox>
+                            
+                            <!-- Pie Chart -->
+                            <VBox alignment="CENTER" spacing="10" HBox.hgrow="ALWAYS">
+                                <Label text="Size Breakdown:" styleClass="section-header"/>
+                                <PieChart fx:id="decompressPieChart" 
+                                         title="Compressed File Breakdown" 
+                                         legendVisible="true" 
+                                         labelsVisible="false"
+                                         VBox.vgrow="ALWAYS"/>
+                            </VBox>
+                        </HBox>
+                    </VBox>
+                </content>
+            </Tab>
+        </tabs>
+    </TabPane>
+
+    <!-- Welcome Screen Overlay -->
+    <VBox fx:id="welcomePane" alignment="CENTER" spacing="30" 
+         style="-fx-padding: 40; -fx-background-color: rgba(43, 43, 43, 0.95);">
+        <Label text="Welcome to Huffman Coder!" 
+              style="-fx-font-size: 28px; -fx-font-weight: bold; -fx-text-fill: #E8E8E8;"/>
+        <Label text="Compress and decompress your files efficiently using the Huffman algorithm." 
+              textAlignment="CENTER" wrapText="true" maxWidth="500" 
+              style="-fx-font-size: 16px; -fx-text-fill: #C0C0C0;"/>
+        <Button fx:id="startButton" text="Get Started" onAction="#handleStart" 
+               minWidth="120" style="-fx-font-size: 15px;"/>
+    </VBox>
+
+    <!-- Status Label (Bottom) -->
+    <Label fx:id="statusLabel" text="Ready." wrapText="true" 
+          StackPane.alignment="BOTTOM_LEFT">
+        <padding>
+            <Insets top="5" right="10" bottom="10" left="10"/>
+        </padding>
+    </Label>
+    
+    <!-- Music Player Container (Bottom Right) -->
+    <VBox fx:id="musicPlayerContainer" maxWidth="200" maxHeight="100"
+         StackPane.alignment="BOTTOM_RIGHT">
+        <padding>
+            <Insets top="5" right="10" bottom="10" left="10"/>
+        </padding>
+    </VBox>
+
+</StackPane>

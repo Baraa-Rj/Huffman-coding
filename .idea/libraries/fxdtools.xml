@@ -1,0 +1,51 @@
+<component name="libraryTable">
+  <library name="fxdtools">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/shared/fxdtools.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/shared/javafxdoc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/cldc_1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-ui-controls.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafxrt-main.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr172_1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-ui-charts.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/shared/toolchain.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/javafxrt-stub-cldc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr234_1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/jogl.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/fxdloader.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/midp_2.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/javafxtools-cldc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/shared/asm-all-3.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-anim.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-io.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/websvc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-sg-swing.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-ui-swing.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/shared/javafxc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-sg-common.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/rt15.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr75_1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr120_1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/shared/javafxrt.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/decora-j2d-rsl.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-ui-common.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/decora-ogl.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-ui-desktop.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-geom.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/javafxapi-cldc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/script-api.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr184_1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/gluegen-rt.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr179_1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr135_1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/javafx-common.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr256_1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/mobile/jsr177_1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/jmc.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/eula.jar!/" />
+      <root url="jar://$PROJECT_DIR$/../Downloads/javafx-sdk1.2/lib/desktop/decora-runtime.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
