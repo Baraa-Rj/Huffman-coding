@@ -87,6 +87,7 @@ public class HuffmanCoding {
 
     /**
      * Generates the Huffman codes for each byte based on the Huffman tree.
+     * Uses StringBuilder for efficient string building during tree traversal.
      *
      * @param root The root node of the Huffman tree.
      * @return A map where keys are bytes and values are their Huffman code strings.
@@ -94,19 +95,21 @@ public class HuffmanCoding {
     public static Map<Byte, String> generateCodes(HuffmanNode root) {
         CustomHashMap<Byte, String> codesMap = new CustomHashMap<>();
         if (root != null) {
-            generateCodesRecursive(root, "", codesMap);
+            generateCodesRecursive(root, new StringBuilder(), codesMap);
         }
         return codesMap;
     }
 
     /**
      * Recursive helper method to traverse the tree and generate codes.
+     * Uses StringBuilder to avoid creating new String objects on each recursion,
+     * improving performance for large trees.
      *
      * @param node        The current node in the tree.
-     * @param currentCode The Huffman code built so far for this path.
+     * @param currentCode The Huffman code built so far for this path (mutable).
      * @param codesMap    The map to store the generated codes.
      */
-    private static void generateCodesRecursive(HuffmanNode node, String currentCode, Map<Byte, String> codesMap) {
+    private static void generateCodesRecursive(HuffmanNode node, StringBuilder currentCode, Map<Byte, String> codesMap) {
         if (node == null) {
             return;
         }
@@ -114,19 +117,23 @@ public class HuffmanCoding {
         // If it's a leaf node, store the code for its data
         if (node.isLeaf()) {
             // Handle the edge case of a tree with only one node (root's left child)
-            if (currentCode.isEmpty() && node.data != null) {
+            if (currentCode.length() == 0 && node.data != null) {
                 codesMap.put(node.data, "0");
             } else if (node.data != null) {
-                codesMap.put(node.data, currentCode);
+                codesMap.put(node.data, currentCode.toString());
             }
             return;
         }
 
         // Traverse left (append 0)
-        generateCodesRecursive(node.left, currentCode + "0", codesMap);
+        currentCode.append('0');
+        generateCodesRecursive(node.left, currentCode, codesMap);
+        currentCode.deleteCharAt(currentCode.length() - 1); // Backtrack
 
         // Traverse right (append 1)
-        generateCodesRecursive(node.right, currentCode + "1", codesMap);
+        currentCode.append('1');
+        generateCodesRecursive(node.right, currentCode, codesMap);
+        currentCode.deleteCharAt(currentCode.length() - 1); // Backtrack
     }
 
     /**
