@@ -13,6 +13,7 @@ import java.io.*;
 import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.zip.CRC32;
 import java.nio.charset.StandardCharsets;
 
 public class HuffmanCoding {
@@ -155,15 +156,18 @@ public class HuffmanCoding {
         String extension = getFileExtension(inputFilePath);
         byte[] extensionBytes = extension.getBytes(StandardCharsets.UTF_8);
 
-        // --- Encode Data First (to get padding and encoded bytes) ---
+        // --- Calculate CRC32 and Encode Data ---
         byte[] encodedDataBytes;
         byte paddingBits;
+        long crc32Value = 0;
 
         if (originalFileSize == 0 || frequencyMap == null || frequencyMap.isEmpty()) {
             // Handle empty file case specifically for data encoding part
             encodedDataBytes = new byte[0];
             paddingBits = 0;
         } else {
+            CRC32 crc32 = new CRC32();
+
             try (ByteArrayOutputStream dataBaos = new ByteArrayOutputStream();
                  BitOutputStream tempBos = new BitOutputStream(dataBaos);
                  FileInputStream fis = new FileInputStream(inputFile)) {
@@ -171,6 +175,10 @@ public class HuffmanCoding {
                 int byteRead;
                 while ((byteRead = fis.read()) != -1) {
                     byte currentByte = (byte) byteRead;
+
+                    // Update CRC32 with original data
+                    crc32.update(currentByte);
+
                     String code = codesMap.get(currentByte);
                     if (code != null) {
                         tempBos.writeCode(code);
@@ -183,6 +191,7 @@ public class HuffmanCoding {
                 tempBos.close(); // Flushes last byte with padding
                 encodedDataBytes = dataBaos.toByteArray();
                 paddingBits = (byte) ((8 - (totalBits % 8)) % 8);
+                crc32Value = crc32.getValue();
             }
         }
 
@@ -193,8 +202,9 @@ public class HuffmanCoding {
 
             headerDos.writeByte(paddingBits);             // 1. Padding Bits
             headerDos.writeLong(originalFileSize);        // 2. Original Size
-            headerDos.writeInt(extensionBytes.length);    // 3. Extension Length
-            headerDos.write(extensionBytes);              // 4. Extension Bytes
+            headerDos.writeLong(crc32Value);              // 3. CRC32 Checksum
+            headerDos.writeInt(extensionBytes.length);    // 4. Extension Length
+            headerDos.write(extensionBytes);              // 5. Extension Bytes
 
             // Serialize frequency map to JSON (safer than ObjectOutputStream)
             // Convert our CustomHashMap to Java HashMap for JSON serialization
@@ -209,8 +219,8 @@ public class HuffmanCoding {
             String jsonMap = gson.toJson(serializableMap);
             byte[] jsonBytes = jsonMap.getBytes(StandardCharsets.UTF_8);
 
-            headerDos.writeInt(jsonBytes.length);         // 5. JSON Length
-            headerDos.write(jsonBytes);                   // 6. Frequency Map as JSON
+            headerDos.writeInt(jsonBytes.length);         // 6. JSON Length
+            headerDos.write(jsonBytes);                   // 7. Frequency Map as JSON
             headerDos.flush();
 
             headerBytes = headerBaos.toByteArray();
@@ -268,6 +278,7 @@ public class HuffmanCoding {
 
         byte paddingBits;
         long originalSize;
+        long expectedCrc32;
         String originalExtension;
         Map<Byte, Integer> frequencyMap;
 
@@ -296,6 +307,7 @@ public class HuffmanCoding {
 
                  paddingBits = headerDis.readByte();
                  originalSize = headerDis.readLong();
+                 expectedCrc32 = headerDis.readLong();
                  int extLen = headerDis.readInt();
                  if (extLen < 0) throw new IOException("Invalid extension length in header: " + extLen);
                  byte[] extBytes = new byte[extLen];
@@ -347,6 +359,8 @@ public class HuffmanCoding {
             }
 
             // Read Encoded Data and Decode using BitInputStream on the main FIS
+             // Also calculate CRC32 of decompressed data for integrity verification
+             CRC32 crc32 = new CRC32();
              try (BitInputStream bis = new BitInputStream(fis); // Reads from fis, which is after the header
                   FileOutputStream fos = new FileOutputStream(outputFilePath)) {
 
@@ -368,7 +382,9 @@ public class HuffmanCoding {
 
                     if (currentNode.isLeaf()) {
                          if (currentNode.data != null) {
-                            fos.write(currentNode.data);
+                            byte decodedByte = currentNode.data;
+                            fos.write(decodedByte);
+                            crc32.update(decodedByte); // Update CRC32 with decompressed data
                          } else {
                              throw new IOException("Decoding error: Reached leaf node with null data.");
                          }
@@ -382,6 +398,15 @@ public class HuffmanCoding {
                 }
 
              } // Closes bis and fos
+
+             // Verify CRC32 checksum for data integrity
+             long actualCrc32 = crc32.getValue();
+             if (actualCrc32 != expectedCrc32) {
+                 throw new IOException("Data integrity check failed! CRC32 mismatch. Expected: " +
+                     expectedCrc32 + ", Actual: " + actualCrc32 + ". The decompressed file may be corrupted.");
+             }
+
+             LogUtils.info("Data integrity verified. CRC32 checksum matches.");
         } // Closes main fis and mainDis
     } // End decompressFile
 
