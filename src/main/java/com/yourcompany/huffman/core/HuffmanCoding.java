@@ -6,7 +6,11 @@ import com.yourcompany.huffman.util.MinHeap;
 import com.yourcompany.huffman.util.LogUtils;
 import com.yourcompany.huffman.util.CustomHashMap;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
 import java.io.*;
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
 import java.nio.charset.StandardCharsets;
@@ -175,32 +179,34 @@ public class HuffmanCoding {
             }
         }
 
-        // --- Create Header Bytes --- 
+        // --- Create Header Bytes ---
         byte[] headerBytes;
         try (ByteArrayOutputStream headerBaos = new ByteArrayOutputStream();
-             DataOutputStream headerDos = new DataOutputStream(headerBaos);
-             ObjectOutputStream headerOos = new ObjectOutputStream(headerBaos)) {
+             DataOutputStream headerDos = new DataOutputStream(headerBaos)) {
 
             headerDos.writeByte(paddingBits);             // 1. Padding Bits
             headerDos.writeLong(originalFileSize);        // 2. Original Size
             headerDos.writeInt(extensionBytes.length);    // 3. Extension Length
             headerDos.write(extensionBytes);              // 4. Extension Bytes
-            headerDos.flush();
 
-            // Write the map (even if empty for the 0-byte file case)
-            // Convert our CustomHashMap to Java HashMap for serialization
+            // Serialize frequency map to JSON (safer than ObjectOutputStream)
+            // Convert our CustomHashMap to Java HashMap for JSON serialization
             HashMap<Byte, Integer> serializableMap = new HashMap<>();
             if (frequencyMap != null) {
                 for (Map.Entry<Byte, Integer> entry : frequencyMap.entrySet()) {
                     serializableMap.put(entry.getKey(), entry.getValue());
                 }
             }
-            headerOos.writeObject(serializableMap); // 5. Frequency Map
-            headerOos.flush();
+
+            Gson gson = new Gson();
+            String jsonMap = gson.toJson(serializableMap);
+            byte[] jsonBytes = jsonMap.getBytes(StandardCharsets.UTF_8);
+
+            headerDos.writeInt(jsonBytes.length);         // 5. JSON Length
+            headerDos.write(jsonBytes);                   // 6. Frequency Map as JSON
+            headerDos.flush();
 
             headerBytes = headerBaos.toByteArray();
-        } catch (NotSerializableException e) {
-            throw new IOException("Error serializing frequency map for header.", e);
         }
 
         // --- Write Final File: [HeaderSize][HeaderBytes][EncodedDataBytes] ---
@@ -279,26 +285,35 @@ public class HuffmanCoding {
 
             // 3. Parse Header from Header Bytes
             try (ByteArrayInputStream bais = new ByteArrayInputStream(headerBytes);
-                 DataInputStream headerDis = new DataInputStream(bais);
-                 ObjectInputStream headerOis = new ObjectInputStream(bais)) {
+                 DataInputStream headerDis = new DataInputStream(bais)) {
 
                  paddingBits = headerDis.readByte();
                  originalSize = headerDis.readLong();
                  int extLen = headerDis.readInt();
                  if (extLen < 0) throw new IOException("Invalid extension length in header: " + extLen);
                  byte[] extBytes = new byte[extLen];
-                  int extBytesRead = headerDis.read(extBytes);
-                  if (extBytesRead < extLen) throw new IOException("Could not read full extension from header bytes.");
+                 int extBytesRead = headerDis.read(extBytes);
+                 if (extBytesRead < extLen) throw new IOException("Could not read full extension from header bytes.");
                  originalExtension = new String(extBytes, StandardCharsets.UTF_8);
 
-                 // Read the frequency map object - this will be a Java HashMap from serialization
-                 @SuppressWarnings("unchecked")
-                 Map<Byte, Integer> tempMap = (Map<Byte, Integer>) headerOis.readObject();
-                 
+                 // Read the frequency map from JSON (safer than ObjectInputStream)
+                 int jsonLen = headerDis.readInt();
+                 if (jsonLen < 0) throw new IOException("Invalid JSON length in header: " + jsonLen);
+                 byte[] jsonBytes = new byte[jsonLen];
+                 int jsonBytesRead = headerDis.read(jsonBytes);
+                 if (jsonBytesRead < jsonLen) throw new IOException("Could not read full JSON from header bytes.");
+
+                 String jsonMap = new String(jsonBytes, StandardCharsets.UTF_8);
+                 Gson gson = new Gson();
+                 Type type = new TypeToken<HashMap<Byte, Integer>>(){}.getType();
+                 Map<Byte, Integer> tempMap = gson.fromJson(jsonMap, type);
+
                  // Convert to our CustomHashMap
                  frequencyMap = new CustomHashMap<>();
-                 for (Map.Entry<Byte, Integer> entry : tempMap.entrySet()) {
-                     ((CustomHashMap<Byte, Integer>)frequencyMap).put(entry.getKey(), entry.getValue());
+                 if (tempMap != null) {
+                     for (Map.Entry<Byte, Integer> entry : tempMap.entrySet()) {
+                         ((CustomHashMap<Byte, Integer>)frequencyMap).put(entry.getKey(), entry.getValue());
+                     }
                  }
 
             } catch (Exception e) {
