@@ -361,18 +361,24 @@ public class CustomHashMap<K, V> implements Map<K, V> {
     @Override
     public boolean containsKey(Object key) {
         if (key == null) {
-            return getForNullKey() != null;
+            // Check if an entry with null key exists in bucket[0]
+            for (Entry<K, V> entry = buckets[0]; entry != null; entry = entry.next) {
+                if (entry.key == null) {
+                    return true;
+                }
+            }
+            return false;
         }
-        
+
         int hash = hash(key);
         int index = indexFor(hash, buckets.length);
-        
+
         for (Entry<K, V> entry = buckets[index]; entry != null; entry = entry.next) {
             if (hash == hash(entry.key) && (key == entry.key || key.equals(entry.key))) {
                 return true;
             }
         }
-        
+
         return false;
     }
     

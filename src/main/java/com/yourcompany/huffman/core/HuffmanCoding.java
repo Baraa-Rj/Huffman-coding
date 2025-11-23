@@ -6,9 +6,14 @@ import com.yourcompany.huffman.util.MinHeap;
 import com.yourcompany.huffman.util.LogUtils;
 import com.yourcompany.huffman.util.CustomHashMap;
 
+import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
+
 import java.io.*;
+import java.lang.reflect.Type;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.zip.CRC32;
 import java.nio.charset.StandardCharsets;
 
 public class HuffmanCoding {
@@ -83,6 +88,7 @@ public class HuffmanCoding {
 
     /**
      * Generates the Huffman codes for each byte based on the Huffman tree.
+     * Uses StringBuilder for efficient string building during tree traversal.
      *
      * @param root The root node of the Huffman tree.
      * @return A map where keys are bytes and values are their Huffman code strings.
@@ -90,19 +96,21 @@ public class HuffmanCoding {
     public static Map<Byte, String> generateCodes(HuffmanNode root) {
         CustomHashMap<Byte, String> codesMap = new CustomHashMap<>();
         if (root != null) {
-            generateCodesRecursive(root, "", codesMap);
+            generateCodesRecursive(root, new StringBuilder(), codesMap);
         }
         return codesMap;
     }
 
     /**
      * Recursive helper method to traverse the tree and generate codes.
+     * Uses StringBuilder to avoid creating new String objects on each recursion,
+     * improving performance for large trees.
      *
      * @param node        The current node in the tree.
-     * @param currentCode The Huffman code built so far for this path.
+     * @param currentCode The Huffman code built so far for this path (mutable).
      * @param codesMap    The map to store the generated codes.
      */
-    private static void generateCodesRecursive(HuffmanNode node, String currentCode, Map<Byte, String> codesMap) {
+    private static void generateCodesRecursive(HuffmanNode node, StringBuilder currentCode, Map<Byte, String> codesMap) {
         if (node == null) {
             return;
         }
@@ -110,19 +118,23 @@ public class HuffmanCoding {
         // If it's a leaf node, store the code for its data
         if (node.isLeaf()) {
             // Handle the edge case of a tree with only one node (root's left child)
-            if (currentCode.isEmpty() && node.data != null) {
+            if (currentCode.length() == 0 && node.data != null) {
                 codesMap.put(node.data, "0");
             } else if (node.data != null) {
-                codesMap.put(node.data, currentCode);
+                codesMap.put(node.data, currentCode.toString());
             }
             return;
         }
 
         // Traverse left (append 0)
-        generateCodesRecursive(node.left, currentCode + "0", codesMap);
+        currentCode.append('0');
+        generateCodesRecursive(node.left, currentCode, codesMap);
+        currentCode.deleteCharAt(currentCode.length() - 1); // Backtrack
 
         // Traverse right (append 1)
-        generateCodesRecursive(node.right, currentCode + "1", codesMap);
+        currentCode.append('1');
+        generateCodesRecursive(node.right, currentCode, codesMap);
+        currentCode.deleteCharAt(currentCode.length() - 1); // Backtrack
     }
 
     /**
@@ -144,15 +156,18 @@ public class HuffmanCoding {
         String extension = getFileExtension(inputFilePath);
         byte[] extensionBytes = extension.getBytes(StandardCharsets.UTF_8);
 
-        // --- Encode Data First (to get padding and encoded bytes) ---
+        // --- Calculate CRC32 and Encode Data ---
         byte[] encodedDataBytes;
         byte paddingBits;
+        long crc32Value = 0;
 
         if (originalFileSize == 0 || frequencyMap == null || frequencyMap.isEmpty()) {
             // Handle empty file case specifically for data encoding part
             encodedDataBytes = new byte[0];
             paddingBits = 0;
         } else {
+            CRC32 crc32 = new CRC32();
+
             try (ByteArrayOutputStream dataBaos = new ByteArrayOutputStream();
                  BitOutputStream tempBos = new BitOutputStream(dataBaos);
                  FileInputStream fis = new FileInputStream(inputFile)) {
@@ -160,6 +175,10 @@ public class HuffmanCoding {
                 int byteRead;
                 while ((byteRead = fis.read()) != -1) {
                     byte currentByte = (byte) byteRead;
+
+                    // Update CRC32 with original data
+                    crc32.update(currentByte);
+
                     String code = codesMap.get(currentByte);
                     if (code != null) {
                         tempBos.writeCode(code);
@@ -172,35 +191,39 @@ public class HuffmanCoding {
                 tempBos.close(); // Flushes last byte with padding
                 encodedDataBytes = dataBaos.toByteArray();
                 paddingBits = (byte) ((8 - (totalBits % 8)) % 8);
+                crc32Value = crc32.getValue();
             }
         }
 
-        // --- Create Header Bytes --- 
+        // --- Create Header Bytes ---
         byte[] headerBytes;
         try (ByteArrayOutputStream headerBaos = new ByteArrayOutputStream();
-             DataOutputStream headerDos = new DataOutputStream(headerBaos);
-             ObjectOutputStream headerOos = new ObjectOutputStream(headerBaos)) {
+             DataOutputStream headerDos = new DataOutputStream(headerBaos)) {
 
             headerDos.writeByte(paddingBits);             // 1. Padding Bits
             headerDos.writeLong(originalFileSize);        // 2. Original Size
-            headerDos.writeInt(extensionBytes.length);    // 3. Extension Length
-            headerDos.write(extensionBytes);              // 4. Extension Bytes
-            headerDos.flush();
+            headerDos.writeLong(crc32Value);              // 3. CRC32 Checksum
+            headerDos.writeInt(extensionBytes.length);    // 4. Extension Length
+            headerDos.write(extensionBytes);              // 5. Extension Bytes
 
-            // Write the map (even if empty for the 0-byte file case)
-            // Convert our CustomHashMap to Java HashMap for serialization
+            // Serialize frequency map to JSON (safer than ObjectOutputStream)
+            // Convert our CustomHashMap to Java HashMap for JSON serialization
             HashMap<Byte, Integer> serializableMap = new HashMap<>();
             if (frequencyMap != null) {
                 for (Map.Entry<Byte, Integer> entry : frequencyMap.entrySet()) {
                     serializableMap.put(entry.getKey(), entry.getValue());
                 }
             }
-            headerOos.writeObject(serializableMap); // 5. Frequency Map
-            headerOos.flush();
+
+            Gson gson = new Gson();
+            String jsonMap = gson.toJson(serializableMap);
+            byte[] jsonBytes = jsonMap.getBytes(StandardCharsets.UTF_8);
+
+            headerDos.writeInt(jsonBytes.length);         // 6. JSON Length
+            headerDos.write(jsonBytes);                   // 7. Frequency Map as JSON
+            headerDos.flush();
 
             headerBytes = headerBaos.toByteArray();
-        } catch (NotSerializableException e) {
-            throw new IOException("Error serializing frequency map for header.", e);
         }
 
         // --- Write Final File: [HeaderSize][HeaderBytes][EncodedDataBytes] ---
@@ -255,6 +278,7 @@ public class HuffmanCoding {
 
         byte paddingBits;
         long originalSize;
+        long expectedCrc32;
         String originalExtension;
         Map<Byte, Integer> frequencyMap;
 
@@ -279,26 +303,36 @@ public class HuffmanCoding {
 
             // 3. Parse Header from Header Bytes
             try (ByteArrayInputStream bais = new ByteArrayInputStream(headerBytes);
-                 DataInputStream headerDis = new DataInputStream(bais);
-                 ObjectInputStream headerOis = new ObjectInputStream(bais)) {
+                 DataInputStream headerDis = new DataInputStream(bais)) {
 
                  paddingBits = headerDis.readByte();
                  originalSize = headerDis.readLong();
+                 expectedCrc32 = headerDis.readLong();
                  int extLen = headerDis.readInt();
                  if (extLen < 0) throw new IOException("Invalid extension length in header: " + extLen);
                  byte[] extBytes = new byte[extLen];
-                  int extBytesRead = headerDis.read(extBytes);
-                  if (extBytesRead < extLen) throw new IOException("Could not read full extension from header bytes.");
+                 int extBytesRead = headerDis.read(extBytes);
+                 if (extBytesRead < extLen) throw new IOException("Could not read full extension from header bytes.");
                  originalExtension = new String(extBytes, StandardCharsets.UTF_8);
 
-                 // Read the frequency map object - this will be a Java HashMap from serialization
-                 @SuppressWarnings("unchecked")
-                 Map<Byte, Integer> tempMap = (Map<Byte, Integer>) headerOis.readObject();
-                 
+                 // Read the frequency map from JSON (safer than ObjectInputStream)
+                 int jsonLen = headerDis.readInt();
+                 if (jsonLen < 0) throw new IOException("Invalid JSON length in header: " + jsonLen);
+                 byte[] jsonBytes = new byte[jsonLen];
+                 int jsonBytesRead = headerDis.read(jsonBytes);
+                 if (jsonBytesRead < jsonLen) throw new IOException("Could not read full JSON from header bytes.");
+
+                 String jsonMap = new String(jsonBytes, StandardCharsets.UTF_8);
+                 Gson gson = new Gson();
+                 Type type = new TypeToken<HashMap<Byte, Integer>>(){}.getType();
+                 Map<Byte, Integer> tempMap = gson.fromJson(jsonMap, type);
+
                  // Convert to our CustomHashMap
                  frequencyMap = new CustomHashMap<>();
-                 for (Map.Entry<Byte, Integer> entry : tempMap.entrySet()) {
-                     ((CustomHashMap<Byte, Integer>)frequencyMap).put(entry.getKey(), entry.getValue());
+                 if (tempMap != null) {
+                     for (Map.Entry<Byte, Integer> entry : tempMap.entrySet()) {
+                         ((CustomHashMap<Byte, Integer>)frequencyMap).put(entry.getKey(), entry.getValue());
+                     }
                  }
 
             } catch (Exception e) {
@@ -325,6 +359,8 @@ public class HuffmanCoding {
             }
 
             // Read Encoded Data and Decode using BitInputStream on the main FIS
+             // Also calculate CRC32 of decompressed data for integrity verification
+             CRC32 crc32 = new CRC32();
              try (BitInputStream bis = new BitInputStream(fis); // Reads from fis, which is after the header
                   FileOutputStream fos = new FileOutputStream(outputFilePath)) {
 
@@ -346,7 +382,9 @@ public class HuffmanCoding {
 
                     if (currentNode.isLeaf()) {
                          if (currentNode.data != null) {
-                            fos.write(currentNode.data);
+                            byte decodedByte = currentNode.data;
+                            fos.write(decodedByte);
+                            crc32.update(decodedByte); // Update CRC32 with decompressed data
                          } else {
                              throw new IOException("Decoding error: Reached leaf node with null data.");
                          }
@@ -360,6 +398,15 @@ public class HuffmanCoding {
                 }
 
              } // Closes bis and fos
+
+             // Verify CRC32 checksum for data integrity
+             long actualCrc32 = crc32.getValue();
+             if (actualCrc32 != expectedCrc32) {
+                 throw new IOException("Data integrity check failed! CRC32 mismatch. Expected: " +
+                     expectedCrc32 + ", Actual: " + actualCrc32 + ". The decompressed file may be corrupted.");
+             }
+
+             LogUtils.info("Data integrity verified. CRC32 checksum matches.");
         } // Closes main fis and mainDis
     } // End decompressFile
 
